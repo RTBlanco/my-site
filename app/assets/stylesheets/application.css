@@ -2432,3 +2432,17 @@ td {
     height: 500px;
   }
 }
+
+/* Blog form should be scrollable if it gets too tall */
+.blog-form {
+  max-height: calc(100vh - 80px);
+  overflow-y: auto;
+  padding-right: 8px;
+}
+
+/* Keep TipTap from growing forever */
+.tiptap-editor .ProseMirror {
+  min-height: 120px;
+  max-height: 400px;
+  overflow-y: auto;
+}
