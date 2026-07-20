@@ -1,14 +1,34 @@
 <!DOCTYPE html>
 <html>
   <head>
-    <title data-inertia><%= content_for(:title) || "My Site" %></title>
+    <title data-inertia>Ronny Toribio Blanco</title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="mobile-web-app-capable" content="yes">
 
     <meta property="og:title" content="RTBlanco" >
-    <meta property="og:description" content="Ronny Toribio blanco's personal website" >
-    <meta property="og:image" content="<%= image_url "MyAvatar.png" %>">
+    <meta property="og:description" content="I'm a FullStack software engineer who not only loves building practical web applications but also has a passion for cars, CAD, and hands on projects." >
+    <meta property="og:image" content="<%= image_url "metatag.png" %>">
+
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://rtblanco.com/" />
+    <meta property="og:title" content="Ronny Toribio Blanco" />
+    <meta property="og:description" content="I'm a FullStack software engineer who not only loves building practical web applications but also has a passion for cars, CAD, and hands on projects.
+    " />
+    <meta property="og:image" content="<%= image_url "metatag.png" %>" />
+
+    <!-- X (Twitter) -->
+    <meta property="twitter:card" content="summary_large_image" />
+    <meta property="twitter:url" content="https://rtblanco.com/" />
+    <meta property="twitter:title" content="Ronny Toribio Blanco" />
+    <meta property="twitter:description" content="I'm a FullStack software engineer who not only loves building practical web applications but also has a passion for cars, CAD, and hands on projects.
+    " />
+    <meta property="twitter:image" content="<%= image_url "metatag.png" %>" />
+
+    <!-- Meta Tags Generated with https://metatags.io -->
+
 
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
@@ -52,6 +72,6 @@
     <%= yield %>
   </body>
 
-  <script type="module" src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.esm.js"></script>
-  <script nomodule src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.js"></script>
+  <script nonce="<%= request.content_security_policy_nonce %>" type="module" src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.esm.js"></script>
+  <script nonce="<%= request.content_security_policy_nonce %>" nomodule src="https://unpkg.com/ionicons@5.5.2/dist/ionicons/ionicons.js"></script>
 </html>
