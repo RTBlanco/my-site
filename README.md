@@ -38,20 +38,68 @@ The app combines traditional Rails conventions with modern tooling like Vite and
 * Docker + Dev Containers
 * GitHub Actions
 
-> Repo includes Dockerfile, `.devcontainer`, Vite config, and Kamal setup for deployment workflows. ([GitHub][1])
+> The repo includes Docker configuration for development and production, a `.devcontainer`, and a Kamal deployment template.
 
 ---
 
-## ⚙️ Requirements
+## 🐳 Run with Docker
 
-* Ruby (see `.ruby-version`)
-* Node.js (used by Vite)
-* PostgreSQL
-* Docker (optional but recommended)
+Install and start Docker Desktop (or Docker Engine with the Docker Compose v2 plugin). Run the commands below from the root of the cloned repo. You don't need to install Ruby, Node.js, or PostgreSQL on your host for Docker development.
+
+### Development (Rails + Vite with live reload)
+
+```bash
+docker compose up -d --build
+docker compose exec rails-app bin/setup --skip-server
+docker compose exec rails-app bin/dev
+```
+
+Compose starts PostgreSQL and Selenium. The `rails-app` container stays idle until you run `bin/dev`; `bin/setup --skip-server` installs Ruby and JavaScript dependencies and prepares the database. Open [http://localhost:3000](http://localhost:3000). Vite uses port `3036`, and your local source changes are visible inside the container.
+
+If you have `make`, `make setup` runs the first two commands and `make dev` starts Rails and Vite. After the first setup, use `docker compose up -d` (or `make up`) and run `bin/dev` again. Rerun setup when dependencies change.
+
+Press `Ctrl+C` to stop Rails and Vite, then run `docker compose down` (or `make down`) to stop the containers. This keeps your database and dependency volumes. `docker compose down -v` deletes them, including the development database.
+
+### Production (build and run the image)
+
+The production `Dockerfile` builds the Vite assets into the image and serves the app through Thruster on container port `80`. The development `compose.yaml` is not used here.
+
+1. Provision four PostgreSQL databases for the primary app, cache, queue, and cable. They can share a PostgreSQL server, but should have distinct database names. The app's PostgreSQL user needs permission to create and migrate tables in each. Use a host reachable from the app container (`localhost` inside the container means the app container itself). If PostgreSQL is another container, join its Docker network with `--network <network-name>` and use its service or container name in the URLs.
+2. Create an untracked `.env.production` file with your connection URLs and the Rails key matching `config/credentials.yml.enc` (normally supplied as `config/master.key`). Replace the example values below. Keep the file private and never commit it.
+
+   ```dotenv
+   RAILS_MASTER_KEY=your-rails-master-key
+   DATABASE_URL=postgresql://app_user:password@db.example.com/my_site_production
+   CACHE_DATABASE_URL=postgresql://app_user:password@db.example.com/my_site_production_cache
+   QUEUE_DATABASE_URL=postgresql://app_user:password@db.example.com/my_site_production_queue
+   CABLE_DATABASE_URL=postgresql://app_user:password@db.example.com/my_site_production_cable
+   ```
+
+3. Build and start the container:
+
+   ```bash
+   docker build -t my-site:production .
+   docker run -d --name my-site-production \
+     --env-file .env.production \
+     -p 127.0.0.1:8080:80 \
+     -v my-site-production-storage:/rails/storage \
+     my-site:production
+   ```
+
+   The entrypoint runs `bin/rails db:prepare` before starting the server. The named volume preserves local uploads when you replace the container. Check startup logs and the health endpoint:
+
+   ```bash
+   docker logs -f my-site-production
+   curl -fsS http://localhost:8080/up
+   ```
+
+   The loopback port is for a local check (use another terminal for `curl` while following logs). For a public deployment, put the app behind an HTTPS-terminating reverse proxy; Rails production assumes HTTPS. To remove the app container without deleting its upload volume, run `docker rm -f my-site-production`.
 
 ---
 
-## 🛠️ Local Development Setup
+## 🛠️ Local Development Setup (Without Docker)
+
+Install Ruby (see `.ruby-version`), Node.js, and PostgreSQL first.
 
 ### 1️⃣ Clone Repo
 
