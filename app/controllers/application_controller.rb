@@ -21,7 +21,7 @@ class ApplicationController < ActionController::Base
   end
 
   def resume
-    if Admin.first.resume.blob
+    if Admin.sole.resume&.file&.blob
       fileURL = rails_blob_url(Admin.first.resume, only_path: true)
     else
       fileURL = nil

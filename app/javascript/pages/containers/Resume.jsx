@@ -8,12 +8,14 @@ const Resume = ({ active }) => {
   return (
     <article className="resume active" data-page="resume">
 
-      <header className="resume-header">
-        <h2 className="h2 article-title">Resume</h2>
-        <a href={fileURL || resumeFile} download="resume" className="form-btn">
-          <ion-icon name="download-outline"></ion-icon>
-        </a>
-      </header>
+			{fileURL &&
+	      <header className="resume-header">
+	        <h2 className="h2 article-title">Resume</h2>
+	        <a href={fileURL || resumeFile} download="resume" className="form-btn">
+	          <ion-icon name="download-outline"></ion-icon>
+	        </a>
+	      </header>
+		 }
 
       <section className="timeline">
 
