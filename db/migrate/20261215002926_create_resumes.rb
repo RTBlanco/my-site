@@ -4,9 +4,10 @@ class CreateResumes < ActiveRecord::Migration[8.0]
       t.string :full_name
       t.string :email
       t.string :phone
-      t.text :summary
-      t.jsonb :experience
-      t.text :skills
+      t.string :summary
+      t.jsonb :experience, default: []
+      t.jsonb :education, default: []
+      t.jsonb :skills, default: []
 
       t.timestamps
     end
