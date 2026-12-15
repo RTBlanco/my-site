@@ -1,0 +1,17 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  full_name: MyString
+  email: MyString
+  phone: MyString
+  summary: MyText
+  experience: 
+  skills: MyText
+
+two:
+  full_name: MyString
+  email: MyString
+  phone: MyString
+  summary: MyText
+  experience: 
+  skills: MyText
