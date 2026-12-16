@@ -21,11 +21,8 @@ class ApplicationController < ActionController::Base
   end
 
   def resume
-    if Admin.sole.resume&.file&.blob
-      fileURL = rails_blob_url(Admin.first.resume, only_path: true)
-    else
-      fileURL = nil
-    end
+    file = Admin.first&.resume&.file
+    fileURL = rails_blob_url(file, only_path: true) if file&.attached?
     render inertia: "containers/Resume", props: { fileURL: }
   end
 

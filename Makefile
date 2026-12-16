@@ -46,7 +46,7 @@ migrate m:
 	$(RAILS) db:migrate
 
 test t:
-	$(RAILS) test
+	$(COMPOSE) exec -e RAILS_ENV=test rails-app bin/rails test
 
 lint:
 	$(EXEC) bundle exec rubocop

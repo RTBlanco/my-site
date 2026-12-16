@@ -1,5 +1,5 @@
 import { User, Clock, FileText, X, Upload } from 'lucide-react'
-import { useEffect, useState, useRef } from 'react';
+import { useState, useRef } from 'react';
 import { router } from '@inertiajs/react';
 
 const Resume = ({resumeFile}) => { 
@@ -9,11 +9,9 @@ const Resume = ({resumeFile}) => {
   const [isDragging, setIsDragging] = useState(false);
   const fileInputRef = useRef(null);
  
-  const [resume, setResume] = useState({});
- 
-  useEffect(() => {
-    setResume(resumeFile)
-  }, []);
+  const [isUploading, setIsUploading] = useState(false);
+  const [uploadError, setUploadError] = useState(null);
+  const resume = resumeFile;
 
   const formattedDate = resume
     ? new Date(resume.created_at).toLocaleString("en-US", {
@@ -26,6 +24,7 @@ const Resume = ({resumeFile}) => {
     : null;
  
   const openModal = () => {
+    setUploadError(null);
     setPendingFile(null);
     setIsModalOpen(true);
   };
@@ -37,19 +36,22 @@ const Resume = ({resumeFile}) => {
   };
  
   const handleFileSelect = (file) => {
-    if (file) setPendingFile(file);
+    if (!file || isUploading) return;
+    setUploadError(null);
+    setPendingFile(file);
   };
  
   const handleConfirmUpload = () => {
-    if (!pendingFile) return;
+    if (!pendingFile || isUploading) return;
 
-    router.patch('/admin', {admin: {resume: pendingFile}}, {forceFormData: true})
-
-    setResume({
-      filename: pendingFile.name,
-      uploaded_at: new Date().toISOString(),
+    setUploadError(null);
+    setIsUploading(true);
+    router.post('/admin', { _method: 'patch', admin: { resume: pendingFile } }, {
+      forceFormData: true,
+      onSuccess: closeModal,
+      onError: (errors) => setUploadError(errors.resume || 'The resume could not be uploaded.'),
+      onFinish: () => setIsUploading(false),
     });
-    closeModal();
   };
  
   return (
@@ -78,7 +80,7 @@ const Resume = ({resumeFile}) => {
           </div>
           <div>
             <p className="resumeCard-infoLabel">Name</p>
-            <p className="resumeCard-infoValue">Ronny Toribio Blanco</p>
+            <p className="resumeCard-infoValue">{resume?.full_name || '—'}</p>
           </div>
         </div>
         <div className="resumeCard-infoRow">
@@ -126,11 +128,12 @@ const Resume = ({resumeFile}) => {
                 <p>
                   Drag and drop a file, or <span className="browse">browse</span>
                 </p>
-                <p className="resumeCard-dropzoneSubtext">Any file type accepted</p>
+                <p className="resumeCard-dropzoneSubtext">PDF only, up to 5 MB</p>
               </div>
               <input
                 ref={fileInputRef}
                 type="file"
+                accept=".pdf,application/pdf"
                 className="resumeCard-fileInput"
                 onChange={(e) => handleFileSelect(e.target.files?.[0])}
               />
@@ -143,13 +146,14 @@ const Resume = ({resumeFile}) => {
               </div>
             )}
  
+            {uploadError && <p role="alert">{uploadError}</p>}
             <div className="resumeCard-modalActions">
               <button onClick={closeModal} className="resumeCard-btn resumeCard-btnCancel">
                 Cancel
               </button>
               <button
                 onClick={handleConfirmUpload}
-                disabled={!pendingFile}
+                disabled={!pendingFile || isUploading}
                 className="resumeCard-btn resumeCard-btnUpload"
               >
                 Upload

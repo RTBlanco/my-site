@@ -16,7 +16,14 @@ class AdminController < ApplicationController
       QrSerializer.new(qr_code).as_hash
     end
 
-    resumeFile = current_admin.resume.blob
+    resume = current_admin.resume
+    if resume&.file&.attached?
+      resumeFile = {
+        filename: resume.file.filename.to_s,
+        created_at: resume.file.attachment.created_at,
+        full_name: resume.full_name
+      }
+    end
 
     render inertia: "containers/admin/Admin", props: { blogs:, projects:, qrCodes:, resumeFile: }
   end
@@ -45,9 +52,18 @@ class AdminController < ApplicationController
   end
 
   def update
-    current_admin.update(admin_params)
+    attributes = admin_params
+    upload = attributes.delete(:resume)
 
-    redirect_to dashboard_path
+    if upload
+      resume = current_admin.resume || current_admin.build_resume
+      unless resume.import_pdf(upload)
+        return redirect_to dashboard_path, inertia: { errors: { resume: resume.errors.full_messages.to_sentence } }
+      end
+    end
+
+    current_admin.update(attributes) if attributes.present?
+    redirect_to dashboard_path, status: :see_other
   end
 
   private
