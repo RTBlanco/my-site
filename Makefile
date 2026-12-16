@@ -1,48 +1,81 @@
-.PHONY: setup up down restart build shell dev \
-        logs console migrate test lint bundle npm status
+.DEFAULT_GOAL := up
+
+COMPOSE := docker compose
+EXEC := $(COMPOSE) exec rails-app
+RAILS := $(EXEC) bin/rails
+OVERMIND := $(EXEC) overmind
+
+.PHONY: setup up u down d restart r build b \
+        shell sh dev s logs l console c migrate m \
+        test t lint bundle npm status st debug dbg \
+        vite v stop web-restart vite-restart processes
+
+# Docker management
 
 setup:
-	docker compose up -d --build
-	docker compose exec rails-app bin/setup --skip-server
+	$(COMPOSE) up -d --build
+	$(EXEC) bin/setup --skip-server
 
-up:
-	docker compose up -d
+up u:
+	$(COMPOSE) up -d
 
-down:
-	docker compose down
+down d:
+	$(COMPOSE) down
 
-restart:
-	docker compose restart
+restart r:
+	$(COMPOSE) restart
 
-build:
-	docker compose build
+build b:
+	$(COMPOSE) build
 
-shell:
-	docker compose exec rails-app bash
+shell sh:
+	$(EXEC) bash
 
-dev:
-	docker compose exec rails-app bin/dev
+logs l:
+	$(COMPOSE) logs -f
 
-logs:
-	docker compose logs -f
+status st:
+	$(COMPOSE) ps
 
-console:
-	docker compose exec rails-app bin/rails console
+# Rails development
 
-migrate:
-	docker compose exec rails-app bin/rails db:migrate
+console c:
+	$(RAILS) console
 
-test:
-	docker compose exec rails-app bin/rails test
+migrate m:
+	$(RAILS) db:migrate
+
+test t:
+	$(RAILS) test
 
 lint:
-	docker compose exec rails-app bundle exec rubocop
+	$(EXEC) bundle exec rubocop
 
 bundle:
-	docker compose exec rails-app bundle install
+	$(EXEC) bundle install
 
 npm:
-	docker compose exec rails-app npm install
+	$(EXEC) npm install
 
-status:
-	docker compose ps
+# Overmind process management
+
+dev s:
+	$(EXEC) bin/dev
+
+debug dbg:
+	$(OVERMIND) connect web
+
+vite v:
+	$(OVERMIND) connect vite
+
+stop:
+	$(OVERMIND) quit
+
+web-restart:
+	$(OVERMIND) restart web
+
+vite-restart:
+	$(OVERMIND) restart vite
+
+processes:
+	$(OVERMIND) status
