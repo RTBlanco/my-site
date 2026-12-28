@@ -8,6 +8,13 @@ class ResumePdf
     /\A(?:(?:technical|core) )?skills(?: & tools)?\z/i => :skills,
     /\A(?:(?:technical|personal|selected) )?projects\z|\A(?:certifications|awards|languages|references|volunteer(?: experience)?)\z/i => :other
   }.freeze
+  SKILL_CATEGORIES = {
+    "languages" => /\A(?:programming )?languages\z/i,
+    "FrameWorksAndLibs" => /\Aframeworks?(?: (?:&|and) (?:libraries|libs))?\z/i,
+    "testing" => /\Atesting(?: tools)?\z/i,
+    "Databases" => /\Adatabases?(?: (?:&|and) orms)?\z/i,
+    "ToolsAndTech" => /\A(?:other )?tools(?: (?:&|and) (?:technologies|tech))?\z/i
+  }.freeze
   EMAIL = /[\w.%+-]+@[\w.-]+\.[a-z]{2,}/i
   PHONE = /(?<!\w)(?:\+\d{1,3}[ .-]?)?(?:\(\d{3}\)|\d{3})[ .-]?\d{3}[ .-]?\d{4}(?!\w)/
 
@@ -27,7 +34,7 @@ class ResumePdf
     section = :intro
     lines.each do |line|
       heading = HEADINGS.find { |pattern, _| pattern.match?(line.delete_suffix(":")) }
-      if heading
+      if heading && !(section == :skills && line.match?(/\Alanguages:?\z/i))
         section = heading.last
       else
         sections[section] << line
@@ -47,13 +54,32 @@ class ResumePdf
       summary: summary.join(" ").presence,
       experience: sections[:experience],
       education: sections[:education],
-      skills: sections[:skills]
+      skills: grouped_skills(sections[:skills])
     }
   rescue PDF::Reader::MalformedPDFError, PDF::Reader::UnsupportedFeatureError, PDF::Reader::InvalidPageError
     raise Unreadable, "could not be read as a PDF"
   end
 
   private
+
+  def grouped_skills(lines)
+    groups = SKILL_CATEGORIES.transform_values { [] }
+    category = "ToolsAndTech"
+
+    lines.each do |line|
+      label, separator, values = line.sub(/\A[•●-]\s*/, "").partition(":")
+      key = SKILL_CATEGORIES.find { |_, pattern| pattern.match?(label.strip) }&.first
+      if key || separator.present?
+        category = key || "ToolsAndTech"
+      else
+        # A wrapped list continues under the preceding heading.
+        values = label
+      end
+      groups[category].concat(values.split(/[,;•●|]/).map(&:strip).reject(&:empty?))
+    end
+
+    groups.transform_values(&:uniq)
+  end
 
   def page_lines(page)
     # PDF::Reader's default merge drops narrow inter-word gaps in the bundled résumé.

@@ -23,7 +23,14 @@ class AdminControllerTest < ActionDispatch::IntegrationTest
     assert_includes resume.summary, "Full-stack Software Engineer"
     assert resume.experience.any? { |line| line.include?("Software Developer") }
     assert resume.education.any? { |line| line.include?("Flatiron School") }
-    assert resume.skills.any? { |line| line.include?("JavaScript") }
+    assert_equal({
+      "languages" => %w[JavaScript TypeScript Ruby Python C C++ C# SQL HTML CSS SASS],
+      "FrameWorksAndLibs" => [ "React.js", "React Native", "Redux", "Rails", "Stimulus JS/Hotwire",
+        "Sinatra", "Flask", "Bootstrap", "Express", "Tailwind" ],
+      "testing" => %w[RSpec Capybara Selenium],
+      "Databases" => %w[ActiveRecord SQLAlchemy Peewee PostgreSQL MongoDB Redis],
+      "ToolsAndTech" => %w[Arduino PyGame Tkinter Docker REST]
+    }, resume.skills)
     refute resume.experience.any? { |line| line.include?("Virtual Menu") }
   end
 
