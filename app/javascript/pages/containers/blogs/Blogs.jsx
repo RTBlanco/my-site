@@ -6,7 +6,7 @@ import { usePage } from "@inertiajs/react"
 const Blogs = () => {
 
   const { blogs } = usePage().props
-  
+
   const renderBlogs = () => {
 
     return blogs.map(blog => (
@@ -14,7 +14,7 @@ const Blogs = () => {
         <Link href={`/Blogs/${blog.id}`}>
 
           <figure className="blog-banner-box">
-            <img src={blog.image || defaultImage} alt={blog.alt} loading="lazy" />
+            <img src={blog.image || defaultImage} alt={defaultImage} loading="lazy" />
           </figure>
 
           <div className="blog-content">
@@ -61,4 +61,4 @@ const Blogs = () => {
   )
 }
 
-export default Blogs; 
+export default Blogs;

@@ -5,9 +5,9 @@ import DOMPurify from 'dompurify'
 const Blog = () => {
 
   const { blog } = usePage().props
-  
+
   return (
-    
+
     <article className="blog active" data-page="blog">
 
       <header>
@@ -18,7 +18,7 @@ const Blog = () => {
 
         <div>
           <figure className="blog-banner-box">
-            <img src={blog.image || defaultImage } alt="image" loading="lazy" />
+            <img src={blog.image || defaultImage } alt={defaultImage} loading="lazy" />
           </figure>
 
             <div className="blog-content">
@@ -36,7 +36,7 @@ const Blog = () => {
               <p className="blog-text" dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(blog.content) }} />
 
             </div>
-          
+
         </div>
 
       </section>
