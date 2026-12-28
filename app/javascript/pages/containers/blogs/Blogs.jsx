@@ -14,7 +14,7 @@ const Blogs = () => {
         <Link href={`/Blogs/${blog.id}`}>
 
           <figure className="blog-banner-box">
-						<img onError={(e) => e.currentTarget.src = defaultImage } src={blog.image || defaultImage} alt={defaultImage} loading="lazy" />
+						<img onError={(e) => e.currentTarget.src = defaultImage } src={blog.image || defaultImage} alt="blog image" loading="lazy" />
           </figure>
 
           <div className="blog-content">
