@@ -18,7 +18,7 @@ const Blog = () => {
 
         <div>
           <figure className="blog-banner-box">
-            <img src={blog.image || defaultImage } alt={defaultImage} loading="lazy" />
+            <img onError={(e) => e.currentTarget.src = defaultImage } src={blog.image || defaultImage } alt={defaultImage} loading="lazy" />
           </figure>
 
             <div className="blog-content">
