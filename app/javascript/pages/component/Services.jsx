@@ -6,19 +6,19 @@ import IconPhoto from "../../images/icon-photo.svg"
 const Services = () => {
   const serviceItems = [
     {
-      title: "CAD Design",
-      image: IconDesign,
-      text: "The most modern and high-quality design"
-    },
-    {
-      title: "Web Development",
+      title: "Software Development",
       image: IconDev,
-      text: "High-quality development of sites at the professional level."
-    },
-    {
+      text: "High-quality development of software from web to mobile at the professional level."
+		},
+		{
       title: "Hardware Prototyping",
       image: IconDev,
       text: "Prototyping of embedded hardware design to bring ideas to life."
+    },
+    {
+      title: "CAD Design",
+      image: IconDesign,
+      text: "The most modern and high-quality design"
     },
     {
       title: "Photography",
@@ -29,7 +29,7 @@ const Services = () => {
 
   const renderServiceItems = () => {
     return serviceItems.map((item, index) => {
-      return ( 
+      return (
         <li key={index} className="service-item">
           <div className="service-icon-box">
             <img src={item.image} alt="design icon" width="40" />
