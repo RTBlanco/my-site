@@ -34,6 +34,32 @@ class AdminControllerTest < ActionDispatch::IntegrationTest
     refute resume.experience.any? { |line| line.include?("Virtual Menu") }
   end
 
+  test "public resume shows the latest upload with grouped timelines and skills" do
+    get "/Resume", headers: inertia_headers
+    assert_nil response.parsed_body.dig("props", "resume")
+    assert_nil response.parsed_body.dig("props", "fileURL")
+
+    admin = Admin.last
+    sign_in_as(admin)
+    upload_resume(example_pdf)
+    saved = admin.reload.resume
+
+    get "/Resume", headers: inertia_headers
+    props = response.parsed_body.fetch("props")
+    assert_equal rails_blob_path(saved.file), props.fetch("fileURL")
+    resume = props.fetch("resume")
+    assert_equal %w[education experience skills], resume.keys.sort
+    assert_equal saved.skills, resume.fetch("skills")
+    jobs = resume.fetch("experience")
+    assert_equal 2, jobs.size
+    assert_equal "Dec 2021 – Jul 2025", jobs.first.fetch("dates")
+    assert_includes jobs.first.fetch("details"), "Full-stack Software Developer"
+    assert_includes jobs.last.fetch("details"), "Software QA Engineer"
+    school = resume.fetch("education").sole
+    assert_includes school.fetch("title"), "Flatiron School"
+    assert_equal "July 2021", school.fetch("dates")
+  end
+
   test "replaces a valid resume but keeps it when a malformed PDF is uploaded" do
     admin = Admin.first
     sign_in_as(admin)

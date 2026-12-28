@@ -21,9 +21,11 @@ class ApplicationController < ActionController::Base
   end
 
   def resume
-    file = Admin.first&.resume&.file
-    fileURL = rails_blob_url(file, only_path: true) if file&.attached?
-    render inertia: "containers/Resume", props: { fileURL: }
+    resume = Resume.joins(:file_attachment).order("active_storage_attachments.created_at DESC, active_storage_attachments.id DESC").first
+    render inertia: "containers/Resume", props: {
+      resume: resume && ResumeSerializer.new(resume).as_hash,
+      fileURL: resume && rails_blob_path(resume.file)
+    }
   end
 
 
