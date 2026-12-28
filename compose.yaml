@@ -26,6 +26,7 @@ services:
       DB_HOST: postgres
       SELENIUM_HOST: selenium
       CAPYBARA_SERVER_PORT: 45678
+      OVERMIND_SOCKET: /tmp/my-site-overmind.sock
 
     depends_on:
       postgres:

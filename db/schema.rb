@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_05_27_180014) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_15_031923) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -84,6 +84,21 @@ ActiveRecord::Schema[8.0].define(version: 2026_05_27_180014) do
     t.datetime "updated_at", null: false
   end
 
+  create_table "resumes", force: :cascade do |t|
+    t.string "full_name"
+    t.string "email"
+    t.string "phone"
+    t.string "summary"
+    t.jsonb "experience", default: []
+    t.jsonb "education", default: []
+    t.jsonb "skills", default: []
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "admin_id", null: false
+    t.index ["admin_id"], name: "index_resumes_on_admin_id"
+  end
+
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "resumes", "admins"
 end

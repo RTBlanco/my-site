@@ -44,9 +44,11 @@ The app combines traditional Rails conventions with modern tooling like Vite and
 
 ## 🐳 Run with Docker
 
-Install and start Docker Desktop (or Docker Engine with the Docker Compose v2 plugin). Run the commands below from the root of the cloned repo. You don't need to install Ruby, Node.js, or PostgreSQL on your host for Docker development.
+Use **Docker Compose** for local development and the **production `Dockerfile`** for a live deployment. The root `compose.yaml` is for development only; it uses development database credentials and publishes Rails and Vite on loopback.
 
 ### Development (Rails + Vite with live reload)
+
+Start Docker Desktop (or Docker Engine with the Compose v2 plugin) and run these commands from the repository root. You don't need Ruby, Node.js, or PostgreSQL installed on your host.
 
 ```bash
 docker compose up -d --build
@@ -54,17 +56,26 @@ docker compose exec rails-app bin/setup --skip-server
 docker compose exec rails-app bin/dev
 ```
 
-Compose starts PostgreSQL and Selenium. The `rails-app` container stays idle until you run `bin/dev`; `bin/setup --skip-server` installs Ruby and JavaScript dependencies and prepares the database. Open [http://localhost:3000](http://localhost:3000). Vite uses port `3036`, and your local source changes are visible inside the container.
+Compose starts PostgreSQL and Selenium. `bin/setup --skip-server` installs gems and npm packages and prepares the database. `bin/dev` uses Overmind to run Rails and Vite in the `rails-app` container. Open [http://localhost:3000](http://localhost:3000); Vite uses port `3036` for live reload. Your source directory is mounted in the container, so you don't need to rebuild the image for code changes.
 
-If you have `make`, `make setup` runs the first two commands and `make dev` starts Rails and Vite. After the first setup, use `docker compose up -d` (or `make up`) and run `bin/dev` again. Rerun setup when dependencies change.
+With `make`, use `make setup` and `make dev` instead. On later sessions, use `make up` and `make dev`; rerun `make setup` when dependencies change. While `make dev` is running, you can use these commands in another terminal:
 
-Press `Ctrl+C` to stop Rails and Vite, then run `docker compose down` (or `make down`) to stop the containers. This keeps your database and dependency volumes. `docker compose down -v` deletes them, including the development database.
+| Command | What it does |
+| --- | --- |
+| `make processes` | Show Rails and Vite process status |
+| `make debug` / `make vite` | Attach to the Rails or Vite process |
+| `make web-restart` / `make vite-restart` | Restart just Rails or Vite |
+| `make console` / `make migrate` / `make test` | Run Rails commands inside Docker |
 
-### Production (build and run the image)
+Press `Ctrl+C` in the `make dev` terminal (or run `make stop` from another terminal) to stop Rails and Vite. Run `make down` or `docker compose down` to remove the containers while keeping your database and dependency volumes. `docker compose down -v` deletes those volumes, including the development database.
+
+### Live deployment (production Docker image)
 
 The production `Dockerfile` builds the Vite assets into the image and serves the app through Thruster on container port `80`. The development `compose.yaml` is not used here.
 
-1. Provision four PostgreSQL databases for the primary app, cache, queue, and cable. They can share a PostgreSQL server, but should have distinct database names. The app's PostgreSQL user needs permission to create and migrate tables in each. Use a host reachable from the app container (`localhost` inside the container means the app container itself). If PostgreSQL is another container, join its Docker network with `--network <network-name>` and use its service or container name in the URLs.
+Run the following from a checkout of the repo on your Docker host. For a public site, you'll also need a domain and an HTTPS reverse proxy.
+
+1. Provision PostgreSQL. For a new deployment, use a separate database for each of the primary app, cache, queue, and cable. The databases can share a server, and the Rails database user needs permission to create and migrate tables in each. The three auxiliary URLs fall back to `DATABASE_URL` for existing single-database deployments. Use a hostname reachable from the app container; if PostgreSQL runs in another container, add `--network <network-name>` to `docker run` and use the database container's name on that network.
 2. Create an untracked `.env.production` file with your connection URLs and the Rails key matching `config/credentials.yml.enc` (normally supplied as `config/master.key`). Replace the example values below. Keep the file private and never commit it.
 
    ```dotenv
@@ -80,6 +91,7 @@ The production `Dockerfile` builds the Vite assets into the image and serves the
    ```bash
    docker build -t my-site:production .
    docker run -d --name my-site-production \
+     --restart unless-stopped \
      --env-file .env.production \
      -p 127.0.0.1:8080:80 \
      -v my-site-production-storage:/rails/storage \
@@ -89,11 +101,23 @@ The production `Dockerfile` builds the Vite assets into the image and serves the
    The entrypoint runs `bin/rails db:prepare` before starting the server. The named volume preserves local uploads when you replace the container. Check startup logs and the health endpoint:
 
    ```bash
-   docker logs -f my-site-production
+   docker logs --tail 100 my-site-production
    curl -fsS http://localhost:8080/up
    ```
 
-   The loopback port is for a local check (use another terminal for `curl` while following logs). For a public deployment, put the app behind an HTTPS-terminating reverse proxy; Rails production assumes HTTPS. To remove the app container without deleting its upload volume, run `docker rm -f my-site-production`.
+4. Put the site behind HTTPS. Point your domain's DNS records at the Docker host, allow inbound TCP ports `80` and `443`, and leave `8080` bound to loopback. For example, if [Caddy](https://caddyserver.com/) runs directly on the same host, add this to its `Caddyfile`, replace `example.com` with your domain, and reload Caddy:
+
+   ```caddyfile
+   example.com {
+       reverse_proxy 127.0.0.1:8080
+   }
+   ```
+
+   Verify the public endpoint with `curl -fsS https://example.com/up` (substitute your domain). If you're deploying to a new domain, also review the hard-coded URL and mailer settings in `config/environments/production.rb`.
+
+**Deploying an update:** Check out the revision you want on the server and build the new image before stopping the old container. Back up PostgreSQL and the upload volume before deploying schema changes. Run `docker rm -f my-site-production`, then repeat the `docker run` command above with the same env file and volume and recheck `/up`. This single-container replacement has a short interruption; it does not delete the named upload volume.
+
+**Using Kamal instead:** `config/deploy.yml` is a template, not a ready-to-run deployment. Set the SSH host, image registry and credentials, proxy domain, and target architecture. Add the database URL variables under `env.secret` and source their values in `.kamal/secrets` without committing raw credentials. Once configured, run `bin/kamal setup` for the first deployment and `bin/kamal deploy` for updates. Use Kamal's HTTPS proxy instead of the manual Caddy setup above.
 
 ---
 

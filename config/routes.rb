@@ -1,4 +1,5 @@
 Rails.application.routes.draw do
+  # resources :resumes
   resources :qr_codes
 
   if Rails.env.development?

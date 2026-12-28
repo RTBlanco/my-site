@@ -856,6 +856,22 @@ main {
   line-height: 1.6;
 }
 
+.experience-bullets { overflow: hidden; }
+
+.experience-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 0;
+  color: var(--vegas-gold);
+  font-weight: var(--fw-400);
+  transition: color var(--transition-1);
+}
+
+.experience-toggle:is(:hover, :focus-visible) {
+  color: var(--orange-yellow-crayola);
+}
+
 
 /**
  * skills 

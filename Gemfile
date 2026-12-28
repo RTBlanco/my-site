@@ -73,3 +73,5 @@ gem "devise", "~> 4.9"
 gem "octokit", "~> 10.0"
 
 gem "rqrcode", "~> 3.2"
+
+gem "pdf-reader", "~> 2.16"
