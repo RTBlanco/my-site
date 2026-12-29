@@ -24,8 +24,8 @@ const Portfolio = () => {
   }
 
   const renderProjects = () => {
-    const filteredProjects =  projects.filter(item => selOption.toLowerCase() === "all" || item.category === selOption.toLowerCase())
-   
+		const filteredProjects = projects.filter(item => selOption.toLowerCase() === "all" || item.category.toLowerCase() === selOption.toLowerCase())
+
     return filteredProjects.map(project => (
       <li key={project.id} className="project-item active" data-filter-item data-category={project.category}>
         <a href={project.link} target="_blank">
